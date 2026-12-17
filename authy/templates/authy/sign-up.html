@@ -1,0 +1,23 @@
+{% extends "authy/_auth_layout.html" %}
+{% load store %}
+{% block title %}Create account{% endblock %}
+{% block auth %}
+<div class="space-y-2 text-center">
+  <h1 class="text-2xl font-semibold tracking-tight">Create your account</h1>
+  <p class="text-sm text-muted-foreground">Faster checkout and easy order tracking</p>
+</div>
+<form method="post" class="mt-8 space-y-5" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "partials/form_errors.html" %}
+  {% include "partials/field.html" with field=form.username %}
+  {% include "partials/field.html" with field=form.email %}
+  {% include "partials/field.html" with field=form.password1 %}
+  {% include "partials/field.html" with field=form.password2 %}
+  <button class="btn btn-primary w-full">Create account {% icon "arrow-right" %}</button>
+  <p class="text-center text-xs text-muted-foreground">By continuing you agree to our <a href="{% url 'terms' %}" class="underline underline-offset-4">terms &amp; conditions</a>.</p>
+</form>
+<p class="mt-6 text-center text-sm text-muted-foreground">
+  Already have an account? <a href="{% url 'sign-in' %}" class="font-medium text-foreground underline-offset-4 hover:underline">Sign in</a>
+</p>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load store %}
+{% block announcement %}{% endblock %}
+{% block body %}
+<div class="container-page grid min-h-[calc(100dvh-4rem)] items-center gap-12 py-12 lg:grid-cols-2">
+  <div class="relative hidden h-full max-h-[640px] overflow-hidden rounded-2xl bg-foreground p-10 text-background lg:flex lg:flex-col lg:justify-between">
+    <div class="absolute -left-24 -top-24 size-96 rounded-full bg-brand/50 blur-[110px]" aria-hidden="true"></div>
+    <div class="absolute -bottom-32 right-0 size-96 rounded-full bg-success/25 blur-[120px]" aria-hidden="true"></div>
+    <a href="{% url 'home' %}" class="relative flex items-center gap-2 font-semibold">
+      <span class="grid size-7 place-items-center rounded-lg bg-background text-foreground"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span>
+      {{ STORE_NAME }}
+    </a>
+    <blockquote class="relative space-y-4">
+      <p class="text-2xl font-medium leading-snug tracking-tight text-balance">“Ordered on Monday, at my door by Wednesday. Exactly what the photos showed.”</p>
+      <footer class="text-sm text-background/60">A {{ STORE_NAME }} customer</footer>
+    </blockquote>
+  </div>
+  <div class="mx-auto w-full max-w-sm" data-hero-text>
+    {% block auth %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

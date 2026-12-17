@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load store %}
+{% block title %}{{ profile.display_name }}{% endblock %}
+{% block body %}
+<div class="container-page max-w-3xl py-16">
+  <div class="card overflow-hidden" data-reveal>
+    <div class="relative h-32 bg-muted">
+      <div class="absolute inset-0" style="background: radial-gradient(80% 120% at 20% 0%, color-mix(in oklch, var(--brand) 28%, transparent), transparent)" aria-hidden="true"></div>
+    </div>
+    <div class="px-6 pb-6 sm:px-8">
+      <div class="-mt-12 flex flex-wrap items-end justify-between gap-4">
+        <div class="rounded-full bg-card p-1">{% include "partials/avatar.html" with profile=profile size="size-24 text-2xl" %}</div>
+        {% if profile_user == user %}
+        <a href="{% url 'editprofile' %}" class="btn btn-outline btn-sm">{% icon "user-round-pen" %} Edit profile</a>
+        {% endif %}
+      </div>
+      <h1 class="mt-4 text-2xl font-semibold tracking-tight">{{ profile.display_name }}</h1>
+      <p class="text-sm text-muted-foreground">@{{ profile_user.username }}</p>
+      {% if profile.bio %}<p class="mt-4 text-pretty">{{ profile.bio }}</p>{% endif %}
+      <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        {% if profile.location %}<span class="flex items-center gap-1.5">{% icon "map-pin" %} {{ profile.location }}</span>{% endif %}
+        {% if profile.url %}<a href="{{ profile.url }}" rel="nofollow noopener" target="_blank" class="flex items-center gap-1.5 hover:text-foreground">{% icon "link" %} {{ profile.url|cut:"https://"|cut:"http://" }}</a>{% endif %}
+        <span class="flex items-center gap-1.5">{% icon "clock" %} Joined {{ profile_user.date_joined|date:"F Y" }}</span>
+      </div>
+    </div>
+  </div>
+
+  {% if profile_user == user %}
+  <div class="mt-6 grid gap-4 sm:grid-cols-2" data-reveal-group>
+    <a href="{% url 'shop:tracker' %}" class="card group flex items-center gap-4 p-5 transition-colors hover:bg-accent/50">
+      <span class="grid size-10 place-items-center rounded-lg bg-muted">{% icon "package-search" %}</span>
+      <span class="flex-1"><span class="block text-sm font-medium">Track an order</span><span class="text-xs text-muted-foreground">Use your order number and email</span></span>
+      {% icon "chevron-right" "size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" %}
+    </a>
+    <a href="{% url 'shop:index' %}" class="card group flex items-center gap-4 p-5 transition-colors hover:bg-accent/50">
+      <span class="grid size-10 place-items-center rounded-lg bg-muted">{% icon "shopping-bag" %}</span>
+      <span class="flex-1"><span class="block text-sm font-medium">Continue shopping</span><span class="text-xs text-muted-foreground">See what's new this week</span></span>
+      {% icon "chevron-right" "size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" %}
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

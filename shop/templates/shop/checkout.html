@@ -1,138 +1,69 @@
-{% extends 'shop/basic.html' %}
-{% block title%} Checkout - My Awesome Cart{% endblock %}
+{% extends "base.html" %}
+{% load store %}
+{% block title %}Checkout{% endblock %}
+{% block announcement %}{% endblock %}
+
 {% block body %}
-<div class="container">
-    <div class="col my-4">
-        <h2>Step 1 - My Awesome Cart Express Checkout - Review Your Cart Items</h2>
-        <div class="my-4">
-            <ul class="list-group" id="items">
-            </ul>
+<div class="container-page py-10">
+  <h1 class="heading-1" data-reveal>Checkout</h1>
+  <p class="mt-2 text-muted-foreground">Cash on delivery. You'll get an order number to track your package.</p>
+
+  <div class="mt-10 grid gap-10 lg:grid-cols-[1fr_420px]">
+    <form method="post" class="space-y-8" novalidate>
+      {% csrf_token %}
+      {{ form.items_json }}
+      {% include "partials/form_errors.html" %}
+
+      <fieldset class="card space-y-5 p-6">
+        <legend class="sr-only">Contact</legend>
+        <h2 class="flex items-center gap-2 font-medium"><span class="grid size-6 place-items-center rounded-full bg-foreground text-xs text-background">1</span> Contact</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% include "partials/field.html" with field=form.name %}
+          {% include "partials/field.html" with field=form.email %}
+          {% include "partials/field.html" with field=form.phone class="sm:col-span-2" %}
         </div>
-    </div>
-    <div class="col my-4">
-        <h2>Step 2 - Enter Address & Other Details:</h2>
-        <form method="post" action="/shop/checkout/">{%csrf_token%}
-            <input type="hidden" name="itemsJson" id="itemsJson">
-            <div class="form-row">
-                <div class="form-group col-md-6">
-                    <label for="inputname">Name</label>
-                    <input type="text" class="form-control" id="name" name="name" placeholder="Name">
-                </div>
-                <div class="form-group col-md-6">
-                    <label for="inputEmail4">Email</label>
-                    <input type="email" class="form-control" id="email" name="email" placeholder="Email">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="inputAddress">Address</label>
-                <input type="text" class="form-control" id="address1" name="address2ddress1" placeholder="1234 Main St">
-            </div>
-            <div class="form-group">
-                <label for="inputAddress2">Address line 2</label>
-                <input type="text" class="form-control" id="address2" name="address2" placeholder="Apartment, studio, or floor">
-            </div>
-            <div class="form-row">
-                <div class="form-group col-md-6">
-                    <label for="inputCity">City</label>
-                    <input type="text" class="form-control" id="city" name="city">
-                </div>
-                <div class="form-group col-md-4">
-                    <label for="inputState">state</label>
-                    <input type="text" class="form-control" id="state"  name="state" placeholder="Enter State">
-                </div>
-                <div class="form-group col-md-2">
-                    <label for="inputZip">Zip</label>
-                    <input type="text" class="form-control" id="zip_code" name="zip_code">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="inputZip">Phone Number</label>
-                <input type="tel" class="form-control" id="phone" name="phone">
-            </div>
-            <button type="submit" class="btn btn-primary">Place Order</button>
-        </form>
-    </div>
+      </fieldset>
+
+      <fieldset class="card space-y-5 p-6">
+        <legend class="sr-only">Shipping address</legend>
+        <h2 class="flex items-center gap-2 font-medium"><span class="grid size-6 place-items-center rounded-full bg-foreground text-xs text-background">2</span> Shipping address</h2>
+        <div class="grid gap-4 sm:grid-cols-6">
+          {% include "partials/field.html" with field=form.address1 class="sm:col-span-6" %}
+          {% include "partials/field.html" with field=form.address2 class="sm:col-span-6" %}
+          {% include "partials/field.html" with field=form.city class="sm:col-span-2" %}
+          {% include "partials/field.html" with field=form.state class="sm:col-span-2" %}
+          {% include "partials/field.html" with field=form.zip_code class="sm:col-span-2" %}
+        </div>
+      </fieldset>
+
+      <fieldset class="card space-y-4 p-6">
+        <legend class="sr-only">Payment</legend>
+        <h2 class="flex items-center gap-2 font-medium"><span class="grid size-6 place-items-center rounded-full bg-foreground text-xs text-background">3</span> Payment</h2>
+        <label class="flex items-center gap-3 rounded-lg border border-foreground/80 p-4 ring-1 ring-foreground/80">
+          <input type="radio" checked class="accent-foreground" name="payment" value="cod">
+          <span class="flex-1"><span class="block text-sm font-medium">Cash on delivery</span><span class="text-xs text-muted-foreground">Pay when your order arrives.</span></span>
+          {% icon "package-check" "size-5 text-muted-foreground" %}
+        </label>
+      </fieldset>
+
+      <button id="checkout-submit" type="submit" class="btn btn-primary btn-lg w-full">{% icon "shield-check" %} Place order</button>
+      <p class="text-center text-xs text-muted-foreground">By placing your order you agree to our <a class="underline underline-offset-4" href="{% url 'terms' %}">terms</a>.</p>
+    </form>
+
+    <aside class="lg:sticky lg:top-24 lg:self-start">
+      <div class="card overflow-hidden">
+        <div class="flex items-center justify-between border-b px-6 py-4">
+          <h2 class="font-medium">Order summary</h2>
+          <button type="button" class="btn btn-ghost btn-sm" data-open-cart>Edit</button>
+        </div>
+        <div id="checkout-summary" class="px-6" aria-live="polite">
+          <div class="space-y-4 py-4">
+            <div class="flex gap-4"><div class="skeleton size-20"></div><div class="flex-1 space-y-2"><div class="skeleton h-4 w-2/3"></div><div class="skeleton h-3 w-1/3"></div></div></div>
+          </div>
+        </div>
+        <div id="checkout-totals" class="space-y-4 border-t bg-muted/30 px-6 py-5"></div>
+      </div>
+    </aside>
+  </div>
 </div>
-<div class="col my-4">
-    <h2>Step 1 - Hangar Checkout - Review Your Cart Items</h2>
-    <div class="my-4">
-        <ul class="list-group" id="items">
-        </ul>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb mt-3">
-                <li class="breadcrumb-item active" aria-current="page">Your Cart Total Is <b>Rs.<span id="totalPrice"></b>  </span>Enter your details below & place your order. Thanks for using Our Cart!</li>
-            </ol>
-        </nav>
-    </div>
-</div> 
-<button id="payment-button">Pay with Khalti</button>   
-{% endblock %}
-{% block js %}
-<script>
-    var config = {
-        // replace the publicKey with yours
-        "publicKey": "test_public_key_dc457b515e5047d5b56b1c83929f84f6",
-        "productIdentity": "1234567890",
-        "productName": "Dragon",
-        "productUrl": "http://gameofthrones.wikia.com/wiki/Dragons",
-        "paymentPreference": [
-            "KHALTI",
-            "EBANKING",
-            "MOBILE_BANKING",
-            "CONNECT_IPS",
-            "SCT",
-            ],
-        "eventHandler": {
-            onSuccess (payload) {
-                // hit merchant api for initiating verfication
-                console.log(payload);
-            },
-            onError (error) {
-                console.log(error);
-            },
-            onClose () {
-                console.log('widget is closing');
-            }
-        }
-    };
-
-    var checkout = new KhaltiCheckout(config);
-    var btn = document.getElementById("payment-button");
-    btn.onclick = function () {
-        // minimum transaction amount must be 10, i.e 1000 in paisa.
-        checkout.show({amount: 1000});
-    }
-
-if (localStorage.getItem('cart') == null) {
-    var cart = {};
-} else {
-    cart = JSON.parse(localStorage.getItem('cart'));
-}
-console.log(cart);
-var sum = 0;
-if ($.isEmptyObject(cart)) {
-    //if object is empty
-    mystr = `<p>Your cart is empty, please add some items to your cart before checking out!</p>`
-    $('#items').append(mystr);
-} else {
-    for (item in cart) {
-        let name = cart[item][1];
-        let qty = cart[item][0];
-        sum = sum + qty;
-        mystr = `<li class="list-group-item d-flex justify-content-between align-items-center">
-                    ${name}
-                    <span class="badge badge-primary badge-pill">${qty}</span>
-                </li>`
-        $('#items').append(mystr);
-    }
-}
-document.getElementById('cart').innerHTML = sum;
-
-$('#itemsJson').val(JSON.stringify(cart));
-{% if thank %}
-alert("Thanks for ordering with us. Your order id is {{id}}. Use it to track your order using our order tracker")
-localStorage.clear();
-document.location="/shop";
-{%endif%}
-</script>
 {% endblock %}

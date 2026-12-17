@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load store %}
+{% block title %}Order confirmed{% endblock %}
+
+{% block body %}
+<span hidden data-clear-cart></span>
+<div class="container-page max-w-2xl py-16">
+  <div class="text-center" data-hero-text>
+    <span class="mx-auto grid size-16 place-items-center rounded-full bg-success/15 text-success">{% icon "check-circle-2" "size-8" %}</span>
+    <h1 class="heading-1 mt-6">Thank you, {{ order.name|truncatewords:1|cut:"…" }}!</h1>
+    <p class="mt-3 text-muted-foreground">Your order is confirmed. We've saved the details below.</p>
+  </div>
+
+  <div class="card mt-10 overflow-hidden" data-reveal>
+    <div class="grid gap-4 border-b p-6 sm:grid-cols-3">
+      <div><p class="text-xs text-muted-foreground">Order number</p><p class="mt-1 text-lg font-semibold tabular-nums">#{{ order.order_id }}</p></div>
+      <div><p class="text-xs text-muted-foreground">Total</p><p class="mt-1 text-lg font-semibold tabular-nums">{{ order.amount|money }}</p></div>
+      <div><p class="text-xs text-muted-foreground">Payment</p><p class="mt-1 text-lg font-semibold">Cash on delivery</p></div>
+    </div>
+    <ul class="divide-y px-6">
+      {% for line in lines %}
+      <li class="flex items-center justify-between gap-4 py-4 text-sm">
+        <span><span class="font-medium">{{ line.name }}</span> <span class="text-muted-foreground">× {{ line.quantity }}</span></span>
+        <span class="tabular-nums">{{ line.line_total|money }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="border-t bg-muted/30 p-6 text-sm text-muted-foreground">
+      Shipping to {{ order.address }}, {{ order.city }}, {{ order.state }} {{ order.zip_code }}.
+    </div>
+  </div>
+
+  <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+    <a href="{% url 'shop:tracker' %}" class="btn btn-primary btn-lg">{% icon "package-search" %} Track this order</a>
+    <a href="{% url 'shop:index' %}" class="btn btn-outline btn-lg">Continue shopping</a>
+  </div>
+</div>
+{% endblock %}

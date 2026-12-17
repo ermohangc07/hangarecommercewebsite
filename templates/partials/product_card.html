@@ -1,0 +1,25 @@
+{% load store %}
+<article class="product-card group relative flex flex-col gap-3">
+  <div class="relative">
+  <a href="{{ product.get_absolute_url }}" class="product-media block aspect-[4/5]" aria-label="{{ product.product_name }}">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.product_name }}" loading="lazy" decoding="async">
+    {% else %}
+      <span class="grid size-full place-items-center text-5xl font-semibold text-muted-foreground/40">{{ product.product_name|first }}</span>
+    {% endif %}
+    {% if product.sub_category %}<span class="badge badge-outline absolute left-3 top-3 bg-background/80 backdrop-blur">{{ product.sub_category }}</span>{% endif %}
+  </a>
+  <button type="button" class="btn btn-primary btn-icon absolute bottom-3 right-3 translate-y-1 rounded-full opacity-0 shadow-lg transition-all group-hover:translate-y-0 group-hover:opacity-100 focus-visible:opacity-100 max-md:hidden"
+          data-add-to-cart data-product-id="{{ product.pk }}" data-product-name="{{ product.product_name }}" aria-label="Add {{ product.product_name }} to bag">
+    {% icon "plus" %}
+  </button>
+  </div>
+  <div class="flex items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h3 class="truncate text-sm font-medium"><a href="{{ product.get_absolute_url }}">{{ product.product_name }}</a></h3>
+      <p class="text-xs text-muted-foreground">{{ product.category|default:"" }}</p>
+    </div>
+    <p class="shrink-0 text-sm font-medium tabular-nums">{{ product.price|money }}</p>
+  </div>
+  <button type="button" class="btn btn-outline btn-sm md:hidden" data-add-to-cart data-product-id="{{ product.pk }}" data-product-name="{{ product.product_name }}">{% icon "plus" %} Add to bag</button>
+</article>

@@ -1,0 +1,27 @@
+{
+  "name": "hangar-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Frontend assets (Tailwind CSS, three.js, Motion) for the Hangar store",
+  "type": "module",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/styles/app.css -o ../static/css/app.css --minify",
+    "build:js": "esbuild ./src/js/app.js --bundle --minify --format=esm --splitting --chunk-names=chunks/[name] --outdir=../static/js --target=es2020",
+    "build": "npm run icons && npm run fonts && npm run build:css && npm run build:js",
+    "dev:css": "tailwindcss -i ./src/styles/app.css -o ../static/css/app.css --watch",
+    "dev:js": "esbuild ./src/js/app.js --bundle --format=esm --splitting --chunk-names=chunks/[name] --outdir=../static/js --target=es2020 --sourcemap --watch",
+    "icons": "node scripts/icons.mjs",
+    "fonts": "node -e \"require('fs').mkdirSync('../static/fonts',{recursive:true});require('fs').copyFileSync('node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2','../static/fonts/geist-latin-wght-normal.woff2')\""
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "lucide": "^1.94.0",
+    "motion": "^15.0.3",
+    "three": "^0.187.0"
+  }
+}

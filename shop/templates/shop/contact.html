@@ -1,26 +1,30 @@
-{% extends 'shop/basic.html' %}
-{% block title %} Contact Us {% endblock %}
+{% extends "base.html" %}
+{% load store %}
+{% block title %}Contact{% endblock %}
+
 {% block body %}
-<div class="container">
-    <h3>Contact Us</h3>
-    <form action="/shop/contact/" method="post">{% csrf_token %}
-    <div class="form-group">
-      <label for="name">Name</label>
-      <input type="text" class="form-control" id="name" name="name" placeholder="Enter Your Name">
+<div class="container-page grid max-w-5xl gap-12 py-16 lg:grid-cols-[1fr_1.2fr]">
+  <div data-hero-text>
+    <p class="eyebrow">Contact</p>
+    <h1 class="heading-1 mt-3">Let's talk.</h1>
+    <p class="mt-4 text-muted-foreground">Questions about an order, a product or a return? Send us a message and a real person will reply within a day.</p>
+    <ul class="mt-10 space-y-5 text-sm">
+      <li class="flex items-center gap-4"><span class="grid size-10 place-items-center rounded-full border">{% icon "mail" %}</span><div><p class="text-muted-foreground">Email</p><a class="font-medium hover:underline" href="mailto:info@hangar.com">info@hangar.com</a></div></li>
+      <li class="flex items-center gap-4"><span class="grid size-10 place-items-center rounded-full border">{% icon "phone" %}</span><div><p class="text-muted-foreground">Phone</p><a class="font-medium hover:underline" href="tel:+9779817547582">+977 981-7547582</a></div></li>
+      <li class="flex items-center gap-4"><span class="grid size-10 place-items-center rounded-full border">{% icon "clock" %}</span><div><p class="text-muted-foreground">Hours</p><p class="font-medium">Sun to Fri, 10 AM to 6 PM</p></div></li>
+    </ul>
+  </div>
+
+  <form method="post" class="card space-y-5 p-6 sm:p-8" novalidate data-reveal>
+    {% csrf_token %}
+    {% include "partials/form_errors.html" %}
+    <div class="grid gap-5 sm:grid-cols-2">
+      {% include "partials/field.html" with field=form.name %}
+      {% include "partials/field.html" with field=form.email %}
     </div>
-    <div class="form-group">
-      <label for="name">Email</label>
-      <input type="email" class="form-control" id="email" name="email" placeholder="Enter Your Email">
-    </div>
-    <div class="form-group">
-      <label for="name">Phone</label>
-      <input type="tel" class="form-control" id="phone" name="phone" placeholder="Enter Your Phone Number">
-    </div>
-    <div class="form-group">
-      <div class="form-group">
-      <label for="desc">How May We Help You ?</label>
-      <textarea class="form-control" id="desccription" name="desc" rows="3"></textarea>
-    </div>
-    <button type="submit" class="btn btn-success">Submit</button>
+    {% include "partials/field.html" with field=form.phone %}
+    {% include "partials/field.html" with field=form.desc %}
+    <button class="btn btn-primary btn-lg w-full">{% icon "mail" %} Send message</button>
+  </form>
 </div>
-{%endblock%}
+{% endblock %}
