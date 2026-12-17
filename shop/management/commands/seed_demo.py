@@ -7,7 +7,7 @@ Product photos are generated on the fly with Pillow (soft studio-style
 renders), so the repository doesn't ship any third-party images.
 """
 import io
-import random
+import json
 from datetime import date, timedelta
 
 from django.core.files.base import ContentFile
@@ -63,9 +63,8 @@ def _shade(color, amount):
     return tuple(max(0, min(255, int(c + amount))) for c in color)
 
 
-def render(shape, bg, fg, seed):
+def render(shape, bg, fg):
     """Draw a soft, minimal product render."""
-    rnd = random.Random(seed)
     img = Image.new("RGB", (SIZE, SIZE), bg)
     # Subtle radial light.
     light = Image.new("L", (SIZE, SIZE), 0)
@@ -125,7 +124,6 @@ def render(shape, bg, fg, seed):
     noise = Image.effect_noise((SIZE, SIZE), 6).convert("RGBA")
     noise.putalpha(10)
     img.alpha_composite(noise)
-    _ = rnd  # reserved for future variation
     buf = io.BytesIO()
     img.convert("RGB").save(buf, "JPEG", quality=86, optimize=True, progressive=True)
     return buf.getvalue()
@@ -152,15 +150,17 @@ class Command(BaseCommand):
                 description=desc, publish_date=today - timedelta(days=i * 3),
             )
             slug = name.lower().replace(" ", "-")
-            product.image.save(f"{slug}.jpg", ContentFile(render(shape, bg, fg, i)), save=False)
+            product.image.save(f"{slug}.jpg", ContentFile(render(shape, bg, fg)), save=False)
             product.save()
             created += 1
 
         if not Orders.objects.exists() and Product.objects.exists():
             first = Product.objects.order_by("pk").first()
             order = Orders.objects.create(
-                items_json=f'[{{"id": {first.pk}, "name": "{first.product_name}", "quantity": 1, '
-                f'"price": {first.price}, "line_total": {first.price}}}]',
+                items_json=json.dumps([{
+                    "id": first.pk, "name": first.product_name, "quantity": 1,
+                    "price": first.price, "line_total": first.price,
+                }]),
                 amount=first.price + 150, name="Demo Customer", email="demo@example.com",
                 address="Durbar Marg 1", city="Kathmandu", state="Bagmati", zip_code="44600",
                 phone="9800000000",

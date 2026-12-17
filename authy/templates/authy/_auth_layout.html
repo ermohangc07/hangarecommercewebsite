@@ -10,10 +10,14 @@
       <span class="grid size-7 place-items-center rounded-lg bg-background text-foreground"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span>
       {{ STORE_NAME }}
     </a>
-    <blockquote class="relative space-y-4">
-      <p class="text-2xl font-medium leading-snug tracking-tight text-balance">“Ordered on Monday, at my door by Wednesday. Exactly what the photos showed.”</p>
-      <footer class="text-sm text-background/60">A {{ STORE_NAME }} customer</footer>
-    </blockquote>
+    <div class="relative space-y-6">
+      <p class="text-3xl font-semibold leading-tight tracking-tight text-balance">Fewer, better things.</p>
+      <ul class="space-y-3 text-sm text-background/70">
+        <li class="flex items-center gap-3">{% icon "truck" %} Free shipping over {{ FREE_SHIPPING_THRESHOLD|money }}</li>
+        <li class="flex items-center gap-3">{% icon "package-search" %} A live timeline for every order</li>
+        <li class="flex items-center gap-3">{% icon "rotate-ccw" %} Free returns within 14 days</li>
+      </ul>
+    </div>
   </div>
   <div class="mx-auto w-full max-w-sm" data-hero-text>
     {% block auth %}{% endblock %}
