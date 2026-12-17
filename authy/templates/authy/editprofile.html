@@ -12,7 +12,10 @@
     {% include "partials/form_errors.html" %}
     <div class="flex items-center gap-5">
       {% include "partials/avatar.html" with profile=profile size="size-16 text-lg" %}
-      <div class="flex-1">{% include "partials/field.html" with field=form.image %}</div>
+      <div class="flex-1">
+        {% if form.image %}{% include "partials/field.html" with field=form.image %}
+        {% else %}<p class="text-sm text-muted-foreground">Photo uploads are turned off in the live demo.</p>{% endif %}
+      </div>
     </div>
     <div class="separator"></div>
     <div class="grid gap-5 sm:grid-cols-2">

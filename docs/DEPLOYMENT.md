@@ -1,8 +1,38 @@
 # Deployment
 
-Hangar is a standard Django project, so it runs on any host that runs WSGI apps (Render, Railway, Fly.io, a VPS with Gunicorn and Nginx, and so on).
+Hangar is a standard Django project, so it runs on any host that runs WSGI apps (Vercel, Render, Railway, Fly.io, a VPS with Gunicorn and Nginx, and so on). The live demo runs on Vercel.
 
-## Checklist
+## Vercel
+
+Vercel detects Django from `manage.py`, serves `Hangar/wsgi.py` as one Python function and runs `collectstatic` during the build, serving `static/` from its CDN. The repository is set up for it:
+
+| File | What it does |
+| --- | --- |
+| `vercel.json` | Function timeout, and leaves `frontend/`, `docs/` and tests out of the bundle |
+| `.python-version` | Python 3.13 |
+| `Hangar/settings.py` | When `VERCEL` is set: allows `*.vercel.app`, reads `DATABASE_URL`, points media at the committed demo photos |
+| `Hangar/demo.py` | Runs `migrate` and `seed_demo` (only if the catalog is empty) when an instance starts |
+| `static/demo-media/` | The 12 demo product photos, so nothing has to be written at runtime |
+
+### First deploy
+
+1. On [vercel.com/new](https://vercel.com/new), import the GitHub repository. Leave the framework preset and build settings as detected.
+2. Under **Environment Variables**, add `SECRET_KEY` with a long random value (see the command in the checklist below). Nothing else is required.
+3. Deploy. Every push to `master` then deploys to production, and every pull request gets a preview URL.
+
+### Database: throwaway SQLite or Postgres
+
+Vercel's filesystem is read-only apart from `/tmp`, and each server instance has its own `/tmp`.
+
+- **No `DATABASE_URL` (default).** Each instance creates a fresh SQLite file in `/tmp` and seeds it. Sessions are stored in signed cookies so the bag and sign-in work across instances. Accounts and orders live only until that instance is recycled, so the demo cleans itself up, but a new account can disappear between visits.
+- **Postgres (recommended for a demo people sign up on).** In the Vercel project, open **Storage**, create a free **Neon** Postgres database and connect it to the project. Vercel adds `DATABASE_URL`; redeploy and the first request migrates and seeds it. Data then persists.
+
+### Limits
+
+- Avatar uploads are turned off while `DEMO_MODE` is on (the default on Vercel). Real uploads need object storage such as Vercel Blob through `django-storages`.
+- Keep `DEBUG=False` on Vercel.
+
+## Other hosts: checklist
 
 1. **Environment**
    ```

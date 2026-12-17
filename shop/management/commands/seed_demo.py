@@ -11,6 +11,7 @@ import json
 from datetime import date, timedelta
 
 from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -150,7 +151,13 @@ class Command(BaseCommand):
                 description=desc, publish_date=today - timedelta(days=i * 3),
             )
             slug = name.lower().replace(" ", "-")
-            product.image.save(f"{slug}.jpg", ContentFile(render(shape, bg, fg)), save=False)
+            existing = f"{Product.image.field.upload_to}/{slug}.jpg"
+            if default_storage.exists(existing):
+                # Reuse a photo that's already there (on Vercel they ship in
+                # static/demo-media/, and the disk is read-only).
+                product.image.name = existing
+            else:
+                product.image.save(f"{slug}.jpg", ContentFile(render(shape, bg, fg)), save=False)
             product.save()
             created += 1
 

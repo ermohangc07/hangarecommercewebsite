@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 
@@ -62,5 +63,9 @@ class EditProfileForm(StyledFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["image"].widget.attrs["class"] = "input file-input"
+        if settings.DEMO_MODE:
+            # The live demo has no writable disk for uploads.
+            del self.fields["image"]
+        else:
+            self.fields["image"].widget.attrs["class"] = "input file-input"
         self.fields["url"].widget.attrs.update({"class": "input", "placeholder": "https://"})

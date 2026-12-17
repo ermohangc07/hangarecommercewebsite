@@ -4,12 +4,21 @@ Django settings for the Hangar store.
 Configuration is read from environment variables (or a local ``.env`` file)
 through python-decouple. See ``.env.example`` for every supported option.
 """
+import os
 from pathlib import Path
 
+import dj_database_url
 from decouple import Csv, config
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Vercel sets VERCEL=1 during builds and at runtime. Its filesystem is read-only
+# apart from /tmp, so a few settings below adapt to it.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+# Demo mode: shows a banner, turns off avatar uploads and lets the app create
+# and seed its own database on start. On by default on Vercel.
+DEMO_MODE = config("DEMO_MODE", default=ON_VERCEL, cast=bool)
 
 # --------------------------------------------------------------------------
 # Core
@@ -26,6 +35,16 @@ if not DEBUG and SECRET_KEY == _DEV_SECRET_KEY:
 
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
 CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
+
+if ON_VERCEL:
+    # Production, preview and branch URLs all live under .vercel.app. Custom
+    # domains go in ALLOWED_HOSTS / CSRF_TRUSTED_ORIGINS as usual.
+    ALLOWED_HOSTS += [".vercel.app"]
+    CSRF_TRUSTED_ORIGINS += ["https://*.vercel.app"]
+    for _var in ("VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_URL", "VERCEL_BRANCH_URL"):
+        if os.environ.get(_var):
+            ALLOWED_HOSTS.append(os.environ[_var])
+            CSRF_TRUSTED_ORIGINS.append(f"https://{os.environ[_var]}")
 
 # --------------------------------------------------------------------------
 # Applications
@@ -77,12 +96,28 @@ WSGI_APPLICATION = "Hangar.wsgi.application"
 # --------------------------------------------------------------------------
 # Database
 # --------------------------------------------------------------------------
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+# DATABASE_URL (for example a Neon Postgres added from the Vercel dashboard)
+# wins. Without it, Vercel falls back to a throwaway SQLite file in /tmp that
+# Hangar/demo.py creates and seeds on start, and local development uses
+# db.sqlite3 in the project folder.
+DATABASE_URL = config("DATABASE_URL", default="")
+if DATABASE_URL:
+    DATABASES = {"default": dj_database_url.parse(DATABASE_URL, conn_max_age=60, conn_health_checks=True)}
+elif ON_VERCEL:
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": "/tmp/hangar-demo.sqlite3"}}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
     }
-}
+
+# A throwaway SQLite file is per server instance, so keep sessions (the cart,
+# sign-in) in a signed cookie that every instance can read.
+EPHEMERAL_DATABASE = ON_VERCEL and not DATABASE_URL
+if EPHEMERAL_DATABASE:
+    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
 
 # --------------------------------------------------------------------------
 # Auth
@@ -115,6 +150,12 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+if ON_VERCEL:
+    # No writable disk for uploads. The demo product photos are committed under
+    # static/demo-media/ and served from Vercel's CDN with the other static files.
+    MEDIA_URL = f"{STATIC_URL}demo-media/"
+    MEDIA_ROOT = BASE_DIR / "static" / "demo-media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
