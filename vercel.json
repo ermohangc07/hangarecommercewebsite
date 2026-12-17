@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "Hangar/wsgi.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{frontend/**,docs/**,**/tests/**,.github/**}"
+    }
+  }
+}

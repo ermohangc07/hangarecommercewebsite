@@ -26,7 +26,11 @@
   {% block announcement %}
   <div class="border-b bg-foreground text-background">
     <p class="container-page flex h-9 items-center justify-center gap-2 text-xs">
+      {% if DEMO_MODE %}
+      {% icon "info" "size-3.5" %} Live demo: orders aren't real and the data resets from time to time
+      {% else %}
       {% icon "truck" "size-3.5" %} Free shipping on orders over {{ FREE_SHIPPING_THRESHOLD|money }}
+      {% endif %}
     </p>
   </div>
   {% endblock %}

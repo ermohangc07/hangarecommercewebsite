@@ -17,4 +17,5 @@ def store(request):
         "STORE_CURRENCY": settings.STORE_CURRENCY,
         "FREE_SHIPPING_THRESHOLD": settings.FREE_SHIPPING_THRESHOLD,
         "nav_categories": list(categories[:8]),
+        "DEMO_MODE": settings.DEMO_MODE,
     }

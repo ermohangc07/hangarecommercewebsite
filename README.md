@@ -5,6 +5,9 @@
 **A minimal, modern e-commerce store built with Django.**
 Server-rendered pages, a shadcn-style design system on Tailwind CSS, a three.js hero and Motion animations.
 
+**[View the live demo →](https://hangarecommercewebsite.vercel.app)**
+
+[![Live demo](https://img.shields.io/badge/live%20demo-vercel-000000?logo=vercel&logoColor=white)](https://hangarecommercewebsite.vercel.app)
 [![CI](https://github.com/ermohangc07/hangarecommercewebsite/actions/workflows/ci.yml/badge.svg)](https://github.com/ermohangc07/hangarecommercewebsite/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/django-6.0-092E20?logo=django&logoColor=white)
@@ -17,6 +20,7 @@ Server-rendered pages, a shadcn-style design system on Tailwind CSS, a three.js 
 
 ## Contents
 
+- [Live demo](#live-demo)
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Tech stack](#tech-stack)
@@ -27,6 +31,12 @@ Server-rendered pages, a shadcn-style design system on Tailwind CSS, a three.js 
 - [Testing](#testing)
 - [Documentation](#documentation)
 - [Roadmap](#roadmap)
+
+## Live demo
+
+The store runs on Vercel at **[hangarecommercewebsite.vercel.app](https://hangarecommercewebsite.vercel.app)**. Browse the catalog, add things to the bag, check out with cash on delivery and track the order. You can also create an account.
+
+It's a demo: no order is real, avatar uploads are turned off, and the data is reset from time to time. Try the order tracker with order `#1` and `demo@example.com`.
 
 ## Features
 
@@ -52,7 +62,8 @@ Server-rendered pages, a shadcn-style design system on Tailwind CSS, a three.js 
 - Cart totals are always computed on the server, so a tampered browser cart can't change prices
 - Settings from environment variables, production hardening when `DEBUG=False`
 - `seed_demo` command loads a demo catalog with generated product images
-- 30 automated tests and a GitHub Actions workflow
+- 36 automated tests and a GitHub Actions workflow
+- One-click deploys to Vercel, with a self-seeding demo database
 
 ## Screenshots
 
@@ -69,13 +80,14 @@ Server-rendered pages, a shadcn-style design system on Tailwind CSS, a three.js 
 | Layer | Technology |
 | --- | --- |
 | Backend | Django 6.0, Python 3.12+ |
-| Database | SQLite (development); any Django-supported database in production |
+| Database | SQLite (development); PostgreSQL via `DATABASE_URL` in production |
 | Styling | Tailwind CSS v4 with the shadcn/ui neutral token set |
 | 3D | three.js (loaded only on the home page, as a separate chunk) |
 | Animation | Motion (motion.dev) |
 | Icons | Lucide, inlined as SVG by a template tag |
 | Images | Pillow |
-| Config | python-decouple |
+| Config | python-decouple, dj-database-url |
+| Hosting | Vercel (Python runtime) |
 | Build | Tailwind CLI and esbuild (built files are committed, so Node isn't needed to run the site) |
 
 ## Quick start
@@ -109,6 +121,8 @@ All settings are read from environment variables or a `.env` file. See [`.env.ex
 | `SECRET_KEY` | dev-only key | Required when `DEBUG=False`. |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names. |
 | `CSRF_TRUSTED_ORIGINS` | empty | e.g. `https://shop.example.com` in production. |
+| `DATABASE_URL` | empty | e.g. `postgres://user:pass@host/db`. Empty means SQLite. |
+| `DEMO_MODE` | `True` on Vercel | Demo banner, no avatar uploads, database created and seeded on start. |
 | `TIME_ZONE` | `Asia/Kathmandu` | Used for order timestamps. |
 | `STORE_NAME` | `Hangar` | Shown in the header and page titles. |
 | `STORE_CURRENCY` | `Rs.` | Prefix for prices. |
@@ -168,7 +182,7 @@ CI runs the test suite, checks for missing migrations and verifies that the comm
 - [Architecture](docs/ARCHITECTURE.md): how requests, the cart and orders flow
 - [Design system](docs/DESIGN-SYSTEM.md): tokens, components, motion and the 3D hero
 - [Development](docs/DEVELOPMENT.md): local setup, frontend workflow, conventions
-- [Deployment](docs/DEPLOYMENT.md): production checklist
+- [Deployment](docs/DEPLOYMENT.md): Vercel and other hosts
 - [Contributing](CONTRIBUTING.md)
 
 ## Roadmap
@@ -177,6 +191,6 @@ CI runs the test suite, checks for missing migrations and verifies that the comm
 - Product variants (size, colour) and stock tracking
 - Order history on the profile page
 - Transactional emails for order updates
-- PostgreSQL and object storage for media in production
+- Object storage (for example Vercel Blob) for uploads in production
 
 The earlier Khalti button was a client-only demo with a placeholder key and no verification, so it was removed until a real integration is built.

@@ -71,3 +71,11 @@ class AuthFlowTests(TestCase):
         with Image.open(user.profile.image.path) as img:
             self.assertLessEqual(max(img.size), 300)
         self.assertContains(self.client.get(reverse("profile", args=["asha"])), user.profile.image.url)
+
+    @override_settings(DEMO_MODE=True)
+    def test_demo_mode_turns_off_avatar_upload(self):
+        user = User.objects.create_user("demo", "d@example.com", "pw-123456789")
+        self.client.force_login(user)
+        res = self.client.get(reverse("editprofile"))
+        self.assertContains(res, "Photo uploads are turned off in the live demo.")
+        self.assertNotContains(res, 'type="file"')
