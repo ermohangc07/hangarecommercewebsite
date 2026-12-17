@@ -49,3 +49,32 @@ class DemoTests(TestCase):
 
     def test_no_demo_banner_by_default(self):
         self.assertNotContains(self.client.get(reverse("home")), "Live demo")
+
+
+class VercelSecretKeyTests(TestCase):
+    def _run(self, **env):
+        import os
+        import subprocess
+        import sys
+
+        clean = {k: v for k, v in os.environ.items() if k not in ("SECRET_KEY", "DEBUG", "CI", "VERCEL")}
+        clean.update(env)
+        code = (
+            "import os; os.environ['DJANGO_SETTINGS_MODULE']='Hangar.settings';"
+            "from Hangar.wsgi import application;"
+            "out=[]; body=b''.join(application({'REQUEST_METHOD':'GET','PATH_INFO':'/'}, lambda s,h: out.append(s)));"
+            "print(out[0]); print(body.decode())"
+        )
+        root = Path(__file__).resolve().parents[2]
+        return subprocess.run([sys.executable, "-c", code], cwd=root, env=clean, capture_output=True, text=True)
+
+    def test_missing_key_on_vercel_serves_a_clear_503(self):
+        res = self._run(VERCEL="1")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("503", res.stdout)
+        self.assertIn("SECRET_KEY is not set", res.stdout)
+
+    def test_missing_key_elsewhere_still_refuses_to_start(self):
+        res = self._run()
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("SECRET_KEY must be set", res.stderr)
