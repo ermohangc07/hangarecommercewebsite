@@ -27,17 +27,33 @@ DEBUG = config("DEBUG", default=False, cast=bool)
 
 _DEV_SECRET_KEY = "django-insecure-dev-only-change-me"
 SECRET_KEY = config("SECRET_KEY", default=_DEV_SECRET_KEY)
-# On Vercel a missing key must not break the build (Vercel imports the settings
-# to find the WSGI app and run collectstatic). Use a throwaway key so the build
-# passes, and have Hangar/wsgi.py answer every request with a page that says
-# the key is missing, so nothing is ever signed with the throwaway key.
+# On Vercel, SECRET_KEY can be left unset: the build (where Vercel sets CI=1)
+# generates a random key into a file that ships inside the deployment bundle,
+# never in git or the CDN, and the running app reads it back. Sessions then
+# last until the next deploy. Setting SECRET_KEY in Vercel overrides this.
+_VERCEL_KEY_FILE = BASE_DIR / ".vercel-secret-key"
+_VERCEL_BUILD = ON_VERCEL and os.environ.get("CI", "").lower() not in ("", "0", "false")
 SECRET_KEY_MISSING = False
 if not DEBUG and SECRET_KEY == _DEV_SECRET_KEY:
     if ON_VERCEL:
-        from django.core.management.utils import get_random_secret_key
+        if _VERCEL_BUILD and not _VERCEL_KEY_FILE.exists():
+            from django.core.management.utils import get_random_secret_key
 
-        SECRET_KEY = get_random_secret_key()
-        SECRET_KEY_MISSING = True
+            try:
+                _VERCEL_KEY_FILE.write_text(get_random_secret_key())
+            except OSError:
+                pass
+        try:
+            SECRET_KEY = _VERCEL_KEY_FILE.read_text().strip()
+        except OSError:
+            SECRET_KEY = ""
+        if not SECRET_KEY:
+            # Hangar/wsgi.py answers every request with a page that says the key
+            # is missing, so this throwaway key never signs anything.
+            from django.core.management.utils import get_random_secret_key
+
+            SECRET_KEY = get_random_secret_key()
+            SECRET_KEY_MISSING = True
     else:
         raise ImproperlyConfigured(
             "SECRET_KEY must be set when DEBUG is False. Copy .env.example to .env "

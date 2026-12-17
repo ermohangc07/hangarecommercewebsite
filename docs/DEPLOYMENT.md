@@ -17,7 +17,7 @@ Vercel detects Django from `manage.py`, serves `Hangar/wsgi.py` as one Python fu
 ### First deploy
 
 1. On [vercel.com/new](https://vercel.com/new), import the GitHub repository. Leave the framework preset and build settings as detected.
-2. Under **Environment Variables**, add `SECRET_KEY` with a long random value (see the command in the checklist below). Nothing else is required. Pick all environments (Production, Preview, Development). The build works without the key, but every page returns an error until it is set, and a change only applies after a redeploy.
+2. No environment variables are required. If `SECRET_KEY` isn't set, the build generates a random one that ships inside the deployment (not in git or the CDN), so sign-ins last until the next deploy. To keep sessions across deploys, add `SECRET_KEY` under **Environment Variables** and redeploy.
 3. Deploy. Every push to `master` then deploys to production, and every pull request gets a preview URL.
 
 ### Database: throwaway SQLite or Postgres

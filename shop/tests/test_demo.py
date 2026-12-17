@@ -52,29 +52,50 @@ class DemoTests(TestCase):
 
 
 class VercelSecretKeyTests(TestCase):
-    def _run(self, **env):
+    """Start the app in a subprocess, from a copy of the project, as Vercel would."""
+
+    def setUp(self):
+        root = Path(__file__).resolve().parents[2]
+        self.project = Path(tempfile.mkdtemp()) / "project"
+        self.addCleanup(shutil.rmtree, self.project.parent, ignore_errors=True)
+        shutil.copytree(root, self.project, ignore=shutil.ignore_patterns(
+            ".git", "frontend", "docs", "staticfiles", "media", "*.sqlite3", ".vercel-secret-key", "__pycache__",
+        ))
+
+    def _run(self, code, **env):
         import os
         import subprocess
         import sys
 
-        clean = {k: v for k, v in os.environ.items() if k not in ("SECRET_KEY", "DEBUG", "CI", "VERCEL")}
+        clean = {k: v for k, v in os.environ.items() if k not in ("SECRET_KEY", "DEBUG", "CI", "VERCEL", "DATABASE_URL")}
         clean.update(env)
-        code = (
-            "import os; os.environ['DJANGO_SETTINGS_MODULE']='Hangar.settings';"
-            "from Hangar.wsgi import application;"
-            "out=[]; body=b''.join(application({'REQUEST_METHOD':'GET','PATH_INFO':'/'}, lambda s,h: out.append(s)));"
-            "print(out[0]); print(body.decode())"
-        )
-        root = Path(__file__).resolve().parents[2]
-        return subprocess.run([sys.executable, "-c", code], cwd=root, env=clean, capture_output=True, text=True)
+        setup = "import os; os.environ['DJANGO_SETTINGS_MODULE']='Hangar.settings';"
+        return subprocess.run([sys.executable, "-c", setup + code], cwd=self.project, env=clean,
+                              capture_output=True, text=True)
+
+    def _key(self, **env):
+        return self._run("from django.conf import settings; print(settings.SECRET_KEY_MISSING, settings.SECRET_KEY)", **env)
+
+    def test_build_generates_a_key_that_the_runtime_reuses(self):
+        build = self._key(VERCEL="1", CI="1")
+        self.assertEqual(build.returncode, 0, build.stderr)
+        key_file = self.project / ".vercel-secret-key"
+        self.assertTrue(key_file.exists())
+        runtime = self._key(VERCEL="1")
+        self.assertEqual(runtime.stdout.split(), ["False", key_file.read_text().strip()])
 
     def test_missing_key_on_vercel_serves_a_clear_503(self):
-        res = self._run(VERCEL="1")
+        res = self._run(
+            "from Hangar.wsgi import application;"
+            "out=[]; body=b''.join(application({'REQUEST_METHOD':'GET','PATH_INFO':'/'}, lambda s,h: out.append(s)));"
+            "print(out[0]); print(body.decode())",
+            VERCEL="1",
+        )
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertIn("503", res.stdout)
         self.assertIn("SECRET_KEY is not set", res.stdout)
 
     def test_missing_key_elsewhere_still_refuses_to_start(self):
-        res = self._run()
+        res = self._key()
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("SECRET_KEY must be set", res.stderr)
