@@ -1,55 +1,45 @@
-{% extends "shop/basic.html" %}
-{% block title %}About Us{% endblock %}
+{% extends "base.html" %}
+{% load store %}
+{% block title %}About{% endblock %}
+
 {% block body %}
-{%load static%}
-<style>
-    /* Custom CSS for About Us page */
-    #about h1 {
-        font-weight: bold;
-    }
-</style>    
-<main>
-    <section id="about" class="container py-5">
-        <div class="row">
-            <div class="col-lg-6">
-                <h1 class="display-4">About Us</h1>
-                <p class="lead">
-                    Welcome to HANGAR, your one-stop destination for all your shopping needs. We are dedicated to providing you with a seamless online shopping experience, offering a wide range of high-quality products at competitive prices.
-                </p>
-                <p>
-                    At HANGAR, we believe in customer satisfaction and strive to exceed your expectations. Our team is committed to ensuring that you find the products you love and receive them with the utmost convenience.
-                </p>
-                <p>
-                    Explore our website to discover a diverse selection of products, from fashion and home goods to electronics and more. Our user-friendly interface and secure payment options make shopping with us a breeze.
-                </p>
-            </div>
-            <div class="col-lg-6 d-flex align-items-center justify-content-center">
-               <img src=" {% static 'images/r1.jpg' %}" class="img-fluid" alt="About Image">
-            </div>
-        </div>
-    </section>
-    
-</main>
+<section class="container-page max-w-4xl py-20 text-center" data-hero-text>
+  <p class="eyebrow">About {{ STORE_NAME }}</p>
+  <h1 class="mt-4 text-4xl font-semibold tracking-tighter text-balance sm:text-6xl">We sell fewer things, and we stand behind every one.</h1>
+  <p class="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground text-pretty">
+    {{ STORE_NAME }} started with a simple idea: shopping online shouldn't mean scrolling through thousands of near-identical listings. We pick a small range of products we'd use ourselves, price them fairly, and deliver them quickly.
+  </p>
+</section>
 
-<footer class="bg-dark text-white py-4">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-6">
-                <h5>Contact Us</h5>
-                <ul class="list-unstyled">
-                    <li><a href="mailto:info@hangar.com" class="text-white">info@hangar.com</a></li>
-                    <li><a href="tel:+1234567890" class="text-white">9817547582python </a></li>
-                </ul>
-            </div>
-            <div class="col-lg-6">
-                <h5>Follow Us</h5>
-                <ul class="list-inline">
-                    <li class="list-inline-item"><a href="https://www.facebook.com/hangarshop" class="text-white"><i class="fab fa-facebook-f"></i></a></li>
-                    <!-- Add more social media icons and links as needed -->
-                </ul>
-            </div>
-        </div>
+<section class="container-page">
+  <div class="grid gap-4 md:grid-cols-3" data-reveal-group>
+    <div class="card p-6">
+      <span class="grid size-10 place-items-center rounded-lg bg-muted">{% icon "sparkles" %}</span>
+      <h2 class="mt-5 font-medium">Curated, not endless</h2>
+      <p class="mt-2 text-sm text-muted-foreground">Every product is chosen by hand. If we wouldn't buy it, we don't list it.</p>
     </div>
-</footer>
+    <div class="card p-6">
+      <span class="grid size-10 place-items-center rounded-lg bg-muted">{% icon "truck" %}</span>
+      <h2 class="mt-5 font-medium">Fast and trackable</h2>
+      <p class="mt-2 text-sm text-muted-foreground">Orders ship within a day, and you can follow every step with your order number.</p>
+    </div>
+    <div class="card p-6">
+      <span class="grid size-10 place-items-center rounded-lg bg-muted">{% icon "headphones" %}</span>
+      <h2 class="mt-5 font-medium">People, not bots</h2>
+      <p class="mt-2 text-sm text-muted-foreground">Questions go to a real person who replies within a day.</p>
+    </div>
+  </div>
+</section>
 
+<section class="container-page pt-20">
+  <div class="grid gap-px overflow-hidden rounded-2xl border bg-border sm:grid-cols-3" data-reveal>
+    <div class="bg-background p-8 text-center"><p class="text-4xl font-semibold tracking-tight"><span data-count-to="48">48</span>h</p><p class="mt-1 text-sm text-muted-foreground">Typical delivery time</p></div>
+    <div class="bg-background p-8 text-center"><p class="text-4xl font-semibold tracking-tight"><span data-count-to="14">14</span></p><p class="mt-1 text-sm text-muted-foreground">Days to return, no questions</p></div>
+    <div class="bg-background p-8 text-center"><p class="text-4xl font-semibold tracking-tight"><span data-count-to="24">24</span>h</p><p class="mt-1 text-sm text-muted-foreground">Support response time</p></div>
+  </div>
+  <div class="mt-12 flex justify-center gap-3">
+    <a href="{% url 'shop:index' %}" class="btn btn-primary btn-lg rounded-full">Start shopping {% icon "arrow-right" %}</a>
+    <a href="{% url 'shop:contact' %}" class="btn btn-outline btn-lg rounded-full">Get in touch</a>
+  </div>
+</section>
 {% endblock %}

@@ -1,0 +1,224 @@
+/*
+ * Hangar design system.
+ * Tailwind CSS v4 + the shadcn/ui token set (neutral), ported to Django templates.
+ * Build: `npm run build:css` (writes ../static/css/app.css)
+ */
+@import "tailwindcss" source(none);
+
+@source "../../../templates";
+@source "../../../shop/templates";
+@source "../../../authy/templates";
+@source "../../../shop/forms.py";
+@source "../../../authy/forms.py";
+@source "../js";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/geist-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --success: oklch(0.6 0.15 155);
+  --brand: oklch(0.62 0.19 265);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.185 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.239 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --success: oklch(0.72 0.15 155);
+  --brand: oklch(0.72 0.16 265);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+}
+
+@theme inline {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-brand: var(--brand);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply scroll-smooth antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  body {
+    @apply bg-background text-foreground font-sans min-h-dvh;
+  }
+  ::selection {
+    @apply bg-foreground text-background;
+  }
+  [x-cloak], [hidden] {
+    display: none !important;
+  }
+  /* Elements Motion animates in start hidden only when JS is running. */
+  .js [data-reveal],
+  .js [data-reveal-group] > * {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-reveal],
+    .js [data-reveal-group] > * { opacity: 1; }
+    html { scroll-behavior: auto; }
+  }
+}
+
+@layer components {
+  /* ---------- Button (shadcn/ui) ---------- */
+  .btn {
+    @apply inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium
+      h-9 px-4 py-2 transition-[color,background-color,box-shadow,transform] duration-150
+      outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring
+      disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] cursor-pointer select-none;
+  }
+  .btn-primary { @apply bg-primary text-primary-foreground shadow-xs hover:bg-primary/90; }
+  .btn-secondary { @apply bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80; }
+  .btn-outline { @apply border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50; }
+  .btn-ghost { @apply hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50; }
+  .btn-destructive { @apply bg-destructive text-white shadow-xs hover:bg-destructive/90; }
+  .btn-link { @apply text-primary underline-offset-4 hover:underline h-auto px-0; }
+  .btn-sm { @apply h-8 rounded-md gap-1.5 px-3; }
+  .btn-lg { @apply h-11 rounded-md px-6 text-[15px]; }
+  .btn-icon { @apply size-9 px-0; }
+  .btn-icon-sm { @apply size-8 px-0; }
+
+  /* ---------- Form controls ---------- */
+  .input, .textarea, .select {
+    @apply w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base md:text-sm shadow-xs
+      transition-[color,box-shadow] outline-none placeholder:text-muted-foreground
+      focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]
+      disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30
+      aria-invalid:border-destructive aria-invalid:ring-destructive/20;
+  }
+  .input, .select { @apply h-9; }
+  .textarea { @apply min-h-24 py-2; }
+  .select { @apply appearance-none pr-8 bg-no-repeat bg-[right_0.6rem_center] bg-[length:14px]; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  .file-input { @apply h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-secondary file:px-2.5 file:py-1 file:text-sm file:font-medium file:text-foreground; }
+  .label { @apply flex items-center gap-2 text-sm leading-none font-medium select-none; }
+  .field { @apply grid gap-2; }
+  .field-error { @apply text-sm text-destructive; }
+  .field-help { @apply text-xs text-muted-foreground; }
+
+  /* ---------- Surfaces ---------- */
+  .card { @apply rounded-xl border bg-card text-card-foreground shadow-xs; }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap
+      border-transparent bg-primary text-primary-foreground;
+  }
+  .badge-secondary { @apply bg-secondary text-secondary-foreground; }
+  .badge-outline { @apply border-border bg-transparent text-foreground; }
+  .separator { @apply h-px w-full bg-border; }
+  .kbd { @apply inline-flex h-5 items-center rounded border bg-muted px-1.5 font-sans text-[11px] font-medium text-muted-foreground; }
+  .skeleton { @apply animate-pulse rounded-md bg-muted; }
+  .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .eyebrow { @apply text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground; }
+  .heading-1 { @apply text-4xl font-semibold tracking-tight text-balance sm:text-5xl; }
+  .heading-2 { @apply text-2xl font-semibold tracking-tight sm:text-3xl; }
+  .prose-muted { @apply text-muted-foreground leading-relaxed text-pretty; }
+
+  /* ---------- Alerts ---------- */
+  .alert { @apply relative grid w-full grid-cols-[auto_1fr] items-start gap-x-3 rounded-lg border px-4 py-3 text-sm; }
+  .alert-destructive { @apply text-destructive bg-destructive/5 border-destructive/30; }
+
+  /* ---------- Product media ---------- */
+  .product-media {
+    @apply relative overflow-hidden rounded-xl bg-muted;
+    background-image: radial-gradient(120% 120% at 30% 20%, color-mix(in oklch, var(--brand) 10%, transparent), transparent 60%);
+  }
+  .product-media img { @apply size-full object-cover transition-transform duration-700 ease-out; }
+  .group:hover .product-media img { transform: scale(1.04); }
+
+  /* ---------- Sheet (cart drawer) ---------- */
+  .sheet-overlay { @apply fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px]; }
+  .sheet-panel { @apply fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-md flex-col border-l bg-background shadow-2xl; }
+
+  /* ---------- Dropdown ---------- */
+  .menu { @apply absolute right-0 top-full z-50 mt-2 min-w-56 origin-top-right rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg; }
+  .menu-item { @apply flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent focus-visible:bg-accent; }
+
+  /* ---------- Toast (Sonner-style) ---------- */
+  .toast-region { @apply pointer-events-none fixed bottom-4 right-4 left-4 z-[60] flex flex-col items-end gap-2 sm:left-auto; }
+  .toast { @apply pointer-events-auto flex w-full items-center gap-3 rounded-lg border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-lg sm:w-[360px]; }
+
+  /* ---------- Nav ---------- */
+  .nav-link { @apply rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground; }
+  .nav-link[aria-current="page"] { @apply text-foreground font-medium; }
+
+  /* ---------- Hero ---------- */
+  .hero-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 75%);
+  }
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(120deg, var(--foreground) 30%, color-mix(in oklch, var(--brand) 80%, var(--foreground)) 100%);
+  }
+  .marquee { mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
+}

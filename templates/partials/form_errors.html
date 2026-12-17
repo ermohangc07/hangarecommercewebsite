@@ -1,0 +1,7 @@
+{% load store %}
+{% if form.non_field_errors %}
+<div class="alert alert-destructive" role="alert">
+  {% icon "triangle-alert" "size-4 mt-0.5" %}
+  <div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+</div>
+{% endif %}

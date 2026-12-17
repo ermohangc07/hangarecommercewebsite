@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load store %}
+{% block title %}Page not found{% endblock %}
+{% block body %}
+<div class="container-page flex min-h-[60vh] flex-col items-center justify-center py-24 text-center" data-hero-text>
+  <p class="text-8xl font-semibold tracking-tighter text-muted-foreground/30">404</p>
+  <h1 class="heading-2 mt-4">This page took a different route</h1>
+  <p class="mt-3 max-w-md text-muted-foreground">The page or product you're looking for doesn't exist or is no longer available.</p>
+  <div class="mt-8 flex gap-3">
+    <a href="{% url 'shop:index' %}" class="btn btn-primary">Browse the shop</a>
+    <a href="{% url 'home' %}" class="btn btn-outline">Go home</a>
+  </div>
+</div>
+{% endblock %}

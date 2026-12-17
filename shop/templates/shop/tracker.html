@@ -1,77 +1,59 @@
-{% extends 'shop/basic.html' %}
-{% block title%} Hangar Tracker{% endblock %}
+{% extends "base.html" %}
+{% load store %}
+{% block title %}Track your order{% endblock %}
+
 {% block body %}
-<div class="container">
-    <div class="col my-4">
-        <h2>Enter your Order Id and Email address to track your order</h2>
-        <form method="post" action="#" id="trackerForm">{% csrf_token %}
-            <div class="form-row">
-                <div class="form-group col-md-6">
-                    <label for="inputname">Order Id</label>
-                    <input type="text" class="form-control" id="orderId" name="orderId" placeholder="Order Id">
-                </div>
-                <div class="form-group col-md-6">
-                    <label for="inputEmail4">Email</label>
-                    <input type="email" class="form-control" id="email" name="email" placeholder="Email">
-                </div>
-                <button type="submit" class="btn btn-primary">Track Order</button>
-            </div>
-    </div>
-    <div class="col my-4">
-        <h2>Your Order Status</h2>
-        <div class="my-4">
-            <ul class="list-group" id="items">
-            	Enter your order Id and Email and click Track Order to find details about your order!
-            </ul>
+<div class="container-page grid max-w-5xl gap-12 py-16 lg:grid-cols-[1fr_1.1fr]">
+  <div data-hero-text>
+    <p class="eyebrow">Order tracking</p>
+    <h1 class="heading-1 mt-3">Where's my order?</h1>
+    <p class="mt-4 text-muted-foreground">Enter the order number from your confirmation and the email you used at checkout.</p>
+
+    <form method="post" class="card mt-8 space-y-5 p-6" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_errors.html" %}
+      {% include "partials/field.html" with field=form.order_id %}
+      {% include "partials/field.html" with field=form.email %}
+      <button class="btn btn-primary w-full">{% icon "search" %} Track order</button>
+    </form>
+  </div>
+
+  <div class="lg:pt-24" aria-live="polite">
+    {% if order %}
+    <div class="card p-6" data-reveal>
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs text-muted-foreground">Order</p>
+          <p class="text-xl font-semibold tabular-nums">#{{ order.order_id }}</p>
         </div>
-        <h2>Your Order Details </h2>
-        <div class="my-4">
-            <ul class="list-group" id="citems">
-                Enter your order Id and Email and click Track Order to find details about your order!
-            </ul>
-        </div>
+        <span class="badge badge-secondary">{{ order.amount|money }}</span>
+      </div>
+      <ol class="relative mt-8 space-y-8 border-l pl-6" data-reveal-group>
+        {% for u in updates %}
+        <li class="relative">
+          <span class="absolute -left-[31px] top-0.5 grid size-4 place-items-center rounded-full border-2 {% if forloop.last %}border-foreground bg-foreground{% else %}border-border bg-background{% endif %}"></span>
+          <p class="text-sm font-medium">{{ u.update_desc }}</p>
+          <p class="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">{% icon "clock" "size-3" %} {{ u.timestamp|date:"M j, Y · g:i A" }}</p>
+        </li>
+        {% empty %}
+        <li class="text-sm text-muted-foreground">No updates yet. Check back soon.</li>
+        {% endfor %}
+      </ol>
     </div>
+    {% elif searched %}
+    <div class="card flex flex-col items-center gap-3 p-10 text-center" data-reveal>
+      <span class="grid size-12 place-items-center rounded-full bg-muted">{% icon "package-search" "size-5" %}</span>
+      <p class="font-medium">We couldn't find that order</p>
+      <p class="max-w-xs text-sm text-muted-foreground">Check the order number and use the same email you entered at checkout.</p>
+    </div>
+    {% else %}
+    <div class="hidden h-full place-items-center rounded-xl border border-dashed p-10 text-center lg:grid">
+      <div class="space-y-3">
+        <span class="mx-auto grid size-12 place-items-center rounded-full bg-muted">{% icon "truck" "size-5" %}</span>
+        <p class="text-sm text-muted-foreground">Your order's timeline will appear here.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
 </div>
-{% endblock %}
-{% block js %}
-<script>
-$('#trackerForm').submit(function(event) {
-    $('#items').empty();
-    var formData = {
-        'orderId': $('input[name=orderId]').val(),
-        'email': $('input[name=email]').val(),
-        'csrfmiddlewaretoken': $('input[name=csrfmiddlewaretoken]').val()
-    };
-    $.ajax({
-            type: 'POST',
-            url: '/shop/tracker/',
-            data: formData,
-            encode: true
-        })
-        .done(function(data) {
-            console.log(data)
-            data = JSON.parse(data)
-            updates = data[0];
-            if (updates.length > 0 & updates != {}) {
-                for (i = 0; i < updates.length; i++) {
-                    let text = updates[i]['text'];
-                    let time = updates[i]['time'];
-                    mystr = `<li class="list-group-item d-flex justify-content-between align-items-center">
-                    ${text}
-                    <span class="badge badge-primary badge-pill">${time}</span>
-                </li>`
-                    $('#items').append(mystr);
-                }
-            } else {
-            	mystr = `<li class="list-group-item d-flex justify-content-between align-items-center">
-                    Sorry, We are not able to fetch this order id and email. Make sure to type correct order Id and email</li>`
-            	$('#items').append(mystr);
-            }
-            //fill in the order details
-            cart=data[1];
-            console.cart();
-        });
-    event.preventDefault();
-});
-</script>
 {% endblock %}

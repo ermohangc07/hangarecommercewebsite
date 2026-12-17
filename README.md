@@ -1,113 +1,182 @@
-# Hangar — Django E-Commerce Platform
+<div align="center">
 
-A Django-based e-commerce application with product catalog, category browsing, search, order tracking, and user profiles. Currently in active refactor toward a production-grade, portfolio-ready state.
+# Hangar
 
-> **Status:** 🚧 Under active development. See [Known Issues & Roadmap](#known-issues--roadmap) — this project is intentionally being rebuilt in public, one reviewable feature branch at a time.
+**A minimal, modern e-commerce store built with Django.**
+Server-rendered pages, a shadcn-style design system on Tailwind CSS, a three.js hero and Motion animations.
+
+[![CI](https://github.com/ermohangc07/hangarecommercewebsite/actions/workflows/ci.yml/badge.svg)](https://github.com/ermohangc07/hangarecommercewebsite/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/django-6.0-092E20?logo=django&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/tailwind-v4-38BDF8?logo=tailwindcss&logoColor=white)
+![three.js](https://img.shields.io/badge/three.js-r187-000000?logo=threedotjs&logoColor=white)
+
+<img src="docs/screenshots/home.png" alt="Hangar home page with a 3D hero" width="100%">
+
+</div>
+
+## Contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Tech stack](#tech-stack)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Project structure](#project-structure)
+- [Frontend assets](#frontend-assets)
+- [Testing](#testing)
+- [Documentation](#documentation)
+- [Roadmap](#roadmap)
 
 ## Features
 
-- Product catalog with category-based browsing
-- Product search
-- Shopping cart and checkout flow
-- Order tracking by order ID + email
-- Contact form
-- User registration, login/logout, and editable profiles (with avatar upload)
-- Django admin for product/order management
+**Shopping**
+- Catalog with search, category filters, sorting and pagination
+- Product pages with quantity picker, "Buy now" and related products
+- Slide-over cart drawer with live totals and a free-shipping progress bar
+- Checkout with validated address form and cash on delivery
+- Order confirmation page and an order tracker with a step-by-step timeline
 
-## Tech Stack
+**Accounts**
+- Sign up, sign in and sign out (POST-only logout, as Django 5+ requires)
+- Profile page and profile editing with optional avatar upload (auto-resized)
+
+**Design and motion**
+- shadcn/ui design tokens and components (buttons, inputs, cards, badges, sheet, dropdown, toasts) as plain Django templates
+- Interactive three.js hero: iridescent shapes with pointer parallax, paused when off-screen
+- Motion (motion.dev) scroll reveals, staggered grids, press and hover micro-interactions
+- Light and dark mode without a flash on load, Geist typeface, Lucide icons rendered on the server
+- Respects `prefers-reduced-motion`, keyboard focus states, skip link and ARIA labels
+
+**Engineering**
+- Cart totals are always computed on the server, so a tampered browser cart can't change prices
+- Settings from environment variables, production hardening when `DEBUG=False`
+- `seed_demo` command loads a demo catalog with generated product images
+- 30 automated tests and a GitHub Actions workflow
+
+## Screenshots
+
+| Catalog | Product |
+| --- | --- |
+| <img src="docs/screenshots/catalog.png" alt="Catalog"> | <img src="docs/screenshots/product.png" alt="Product page"> |
+| **Cart drawer** | **Checkout** |
+| <img src="docs/screenshots/cart.png" alt="Cart drawer"> | <img src="docs/screenshots/checkout.png" alt="Checkout"> |
+| **Order tracking** | **Dark mode** |
+| <img src="docs/screenshots/tracker.png" alt="Order tracker"> | <img src="docs/screenshots/home-dark.png" alt="Dark mode"> |
+
+## Tech stack
 
 | Layer | Technology |
-|---|---|
-| Backend | Django 6.0 |
-| Database | SQLite (dev) — PostgreSQL planned for production |
-| Forms | django-crispy-forms |
+| --- | --- |
+| Backend | Django 6.0, Python 3.12+ |
+| Database | SQLite (development); any Django-supported database in production |
+| Styling | Tailwind CSS v4 with the shadcn/ui neutral token set |
+| 3D | three.js (loaded only on the home page, as a separate chunk) |
+| Animation | Motion (motion.dev) |
+| Icons | Lucide, inlined as SVG by a template tag |
 | Images | Pillow |
-| Config | python-decouple (environment variables) |
+| Config | python-decouple |
+| Build | Tailwind CLI and esbuild (built files are committed, so Node isn't needed to run the site) |
 
-## Project Structure
-
-```
-Hangar/                 # Project config: settings, root urls, wsgi/asgi
-├── settings.py
-├── urls.py
-└── templates/
-
-shop/                   # Product catalog, cart, checkout, orders
-├── models.py           # Product, Contact, Orders, OrderUpdate
-├── views.py
-├── urls.py
-└── templates/shop/
-
-authy/                  # Authentication and user profiles
-├── models.py           # Profile (extends User via OneToOneField)
-├── forms.py
-├── views.py
-└── templates/
-```
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.12+
-- pip
-
-### Installation
+## Quick start
 
 ```bash
-# Clone the repository
-git clone https://github.com/<you>/hangar-ecommerce.git
-cd hangar-ecommerce
+git clone https://github.com/ermohangc07/hangarecommercewebsite.git
+cd hangarecommercewebsite
 
-# Create and activate a virtual environment
-python -m venv venv
-source venv/bin/activate      # Windows: venv\Scripts\activate
-
-# Install dependencies
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
 
-### Environment Variables
-
-This project uses `python-decouple` to keep secrets out of source control. Create a `.env` file in the project root:
-
-```env
-SECRET_KEY=your-secret-key-here
-DEBUG=True
-ALLOWED_HOSTS=127.0.0.1,localhost
-```
-
-Generate a secret key with:
-
-```bash
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-```
-
-### Run migrations and start the server
-
-```bash
+cp .env.example .env               # Windows: copy .env.example .env
 python manage.py migrate
-python manage.py createsuperuser
+python manage.py seed_demo         # optional: 12 demo products and a sample order
+python manage.py createsuperuser   # optional: for /admin/
 python manage.py runserver
 ```
 
-Visit `http://127.0.0.1:8000/`. Admin panel at `/admin/`.
+Open http://127.0.0.1:8000. The admin lives at http://127.0.0.1:8000/admin/.
 
-## Known Issues & Roadmap
+> The demo order created by `seed_demo` can be tracked at `/shop/tracker/` with order `#1` and `demo@example.com`.
 
-This project is being refactored feature-by-feature with full commit history. Tracked here so the history is honest rather than hidden:
+## Configuration
 
-- [ ] Fix: search crashes with a `TypeError` on any query (`fix/search-crash`)
-- [ ] Redesign `Orders` to use a proper `OrderItem` through-model instead of a raw JSON string field
-- [ ] Switch `Product.price` from `IntegerField` to `DecimalField`
-- [ ] Harden production security settings (currently commented out in `settings.py`)
-- [ ] Add automated test coverage (currently none)
-- [ ] Dockerize + CI/CD pipeline
+All settings are read from environment variables or a `.env` file. See [`.env.example`](.env.example).
 
-## Contributing
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DEBUG` | `False` | Development mode. Must be `True` locally unless `SECRET_KEY` is set. |
+| `SECRET_KEY` | dev-only key | Required when `DEBUG=False`. |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names. |
+| `CSRF_TRUSTED_ORIGINS` | empty | e.g. `https://shop.example.com` in production. |
+| `TIME_ZONE` | `Asia/Kathmandu` | Used for order timestamps. |
+| `STORE_NAME` | `Hangar` | Shown in the header and page titles. |
+| `STORE_CURRENCY` | `Rs.` | Prefix for prices. |
+| `FREE_SHIPPING_THRESHOLD` | `5000` | Orders at or above this subtotal ship free. |
+| `SHIPPING_FEE` | `150` | Flat fee below the threshold. |
 
-This is currently a solo learning/portfolio project. Feature work happens on branches named `feature/<name>` or `fix/<name>` and merges to `main` via reviewed, scoped commits.
+## Project structure
 
-## License
+```
+Hangar/                  Project settings and root URLs
+shop/                    Catalog, cart pricing, checkout, tracking, contact
+├── cart.py              Server-side cart parsing and pricing
+├── forms.py             Contact, checkout and tracker forms
+├── views.py
+├── templatetags/store.py  {% icon %}, |money and query-string helpers
+├── management/commands/seed_demo.py
+├── templates/shop/      Page templates
+└── tests/
+authy/                   Sign up, sign in, profiles
+├── templates/authy/
+└── tests/
+templates/               Base layout, partials (navbar, cart sheet, product card), icons, 404/500
+static/                  Built CSS/JS, fonts, favicon (committed)
+frontend/                Source for static/: Tailwind CSS, JS modules, build scripts
+docs/                    Architecture, design system, development and deployment guides
+```
 
-MIT
+## Frontend assets
+
+The compiled CSS and JavaScript in `static/` are committed, so you only need Node.js if you change styles or scripts.
+
+```bash
+cd frontend
+npm install
+npm run build        # icons + fonts + CSS + JS
+```
+
+While working on the UI, run the watchers in two terminals:
+
+```bash
+npm run dev:css
+npm run dev:js
+```
+
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for details.
+
+## Testing
+
+```bash
+python manage.py test
+```
+
+CI runs the test suite, checks for missing migrations and verifies that the committed frontend build matches a fresh one.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md): how requests, the cart and orders flow
+- [Design system](docs/DESIGN-SYSTEM.md): tokens, components, motion and the 3D hero
+- [Development](docs/DEVELOPMENT.md): local setup, frontend workflow, conventions
+- [Deployment](docs/DEPLOYMENT.md): production checklist
+- [Contributing](CONTRIBUTING.md)
+
+## Roadmap
+
+- Online payments (Khalti / eSewa) with server-side verification
+- Product variants (size, colour) and stock tracking
+- Order history on the profile page
+- Transactional emails for order updates
+- PostgreSQL and object storage for media in production
+
+The earlier Khalti button was a client-only demo with a placeholder key and no verification, so it was removed until a real integration is built.

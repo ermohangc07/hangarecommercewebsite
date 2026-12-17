@@ -1,0 +1,38 @@
+{% load store %}
+<footer class="mt-24 border-t">
+  <div class="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <div class="space-y-4">
+      <a href="{% url 'home' %}" class="flex items-center gap-2 font-semibold tracking-tight">{% include "partials/logo.html" %} {{ STORE_NAME }}</a>
+      <p class="max-w-xs text-sm text-muted-foreground">Fewer, better things. A small, carefully chosen catalog, delivered fast across Nepal.</p>
+    </div>
+    <div>
+      <h3 class="text-sm font-medium">Shop</h3>
+      <ul class="mt-4 space-y-2.5 text-sm text-muted-foreground">
+        <li><a class="hover:text-foreground" href="{% url 'shop:index' %}">All products</a></li>
+        {% for c in nav_categories|slice:":4" %}<li><a class="hover:text-foreground" href="{% url 'shop:index' %}?category={{ c|urlencode }}">{{ c }}</a></li>{% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h3 class="text-sm font-medium">Help</h3>
+      <ul class="mt-4 space-y-2.5 text-sm text-muted-foreground">
+        <li><a class="hover:text-foreground" href="{% url 'shop:tracker' %}">Track an order</a></li>
+        <li><a class="hover:text-foreground" href="{% url 'shop:contact' %}">Contact us</a></li>
+        <li><a class="hover:text-foreground" href="{% url 'terms' %}">Terms &amp; conditions</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="text-sm font-medium">Company</h3>
+      <ul class="mt-4 space-y-2.5 text-sm text-muted-foreground">
+        <li><a class="hover:text-foreground" href="{% url 'shop:about' %}">About</a></li>
+        {% if user.is_authenticated %}<li><a class="hover:text-foreground" href="{% url 'profile' user.username %}">Your account</a></li>
+        {% else %}<li><a class="hover:text-foreground" href="{% url 'sign-up' %}">Create an account</a></li>{% endif %}
+      </ul>
+    </div>
+  </div>
+  <div class="border-t">
+    <div class="container-page flex flex-col items-center justify-between gap-3 py-6 text-xs text-muted-foreground sm:flex-row">
+      <p>&copy; {% now "Y" %} {{ STORE_NAME }}. All rights reserved.</p>
+      <p class="flex items-center gap-1.5">{% icon "shield-check" "size-3.5" %} Secure checkout · Cash on delivery</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,58 @@
+{% load static store %}<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ STORE_NAME }}{% endblock %} · {{ STORE_NAME }}</title>
+  <meta name="description" content="{% block description %}{{ STORE_NAME }} is a small, carefully curated store for everyday essentials, delivered fast.{% endblock %}">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preload" href="{% static 'fonts/geist-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Apply the saved theme before first paint to avoid a flash.
+    (function () {
+      var d = document.documentElement, t = localStorage.getItem("theme");
+      d.classList.replace("no-js", "js");
+      if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) d.classList.add("dark");
+    })();
+  </script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body data-cart-api="{% url 'shop:cart_api' %}" data-checkout-url="{% url 'shop:checkout' %}" data-currency="{{ STORE_CURRENCY }}" class="flex min-h-dvh flex-col">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] btn btn-primary">Skip to content</a>
+
+  {% block announcement %}
+  <div class="border-b bg-foreground text-background">
+    <p class="container-page flex h-9 items-center justify-center gap-2 text-xs">
+      {% icon "truck" "size-3.5" %} Free shipping on orders over {{ FREE_SHIPPING_THRESHOLD|money }}
+    </p>
+  </div>
+  {% endblock %}
+
+  {% include "partials/navbar.html" %}
+
+  <main id="main" class="flex-1">
+    {% block body %}{% endblock %}
+  </main>
+
+  {% include "partials/footer.html" %}
+  {% include "partials/cart_sheet.html" %}
+
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  {% for message in messages %}<span hidden data-flash="{{ message }}"></span>{% endfor %}
+
+  {# Icons the client-side code reuses when it renders cart lines. #}
+  <div hidden>
+    <template id="icon-check">{% icon "check" "size-3.5" %}</template>
+    <template id="icon-minus">{% icon "minus" "size-3.5" %}</template>
+    <template id="icon-plus">{% icon "plus" "size-3.5" %}</template>
+    <template id="icon-trash-2">{% icon "trash-2" "size-3.5" %}</template>
+    <template id="icon-shopping-bag">{% icon "shopping-bag" %}</template>
+  </div>
+
+  <script type="module" src="{% static 'js/app.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

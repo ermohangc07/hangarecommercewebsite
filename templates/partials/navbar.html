@@ -1,0 +1,86 @@
+{% load store %}
+{% with path=request.path %}
+<header class="sticky top-0 z-40 border-b bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
+  <nav class="container-page flex h-16 items-center gap-4" aria-label="Main">
+    <a href="{% url 'home' %}" class="flex items-center gap-2 font-semibold tracking-tight">
+      {% include "partials/logo.html" %}
+      <span class="text-[17px]">{{ STORE_NAME }}</span>
+    </a>
+
+    <div class="ml-6 hidden items-center md:flex">
+      <a href="{% url 'shop:index' %}" class="nav-link" {% if path == '/shop/' %}aria-current="page"{% endif %}>Shop</a>
+      <a href="{% url 'shop:tracker' %}" class="nav-link" {% if path == '/shop/tracker/' %}aria-current="page"{% endif %}>Track order</a>
+      <a href="{% url 'shop:about' %}" class="nav-link" {% if path == '/shop/about/' %}aria-current="page"{% endif %}>About</a>
+      <a href="{% url 'shop:contact' %}" class="nav-link" {% if path == '/shop/contact/' %}aria-current="page"{% endif %}>Contact</a>
+    </div>
+
+    <form action="{% url 'shop:index' %}" method="get" role="search" class="relative ml-auto hidden w-full max-w-xs lg:block">
+      <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{% icon "search" %}</span>
+      <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search products" aria-label="Search products" class="input h-9 rounded-full bg-muted/50 pl-9 dark:bg-muted/50">
+    </form>
+
+    <div class="ml-auto flex items-center gap-1 lg:ml-0">
+      <a href="{% url 'shop:index' %}" class="btn btn-ghost btn-icon lg:hidden" aria-label="Search">{% icon "search" %}</a>
+      <button type="button" class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Toggle dark mode">
+        <span class="dark:hidden">{% icon "moon" %}</span><span class="hidden dark:inline">{% icon "sun" %}</span>
+      </button>
+
+      {% if user.is_authenticated %}
+      <div class="relative hidden md:block">
+        <button type="button" class="btn btn-ghost btn-icon rounded-full" data-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">
+          {% include "partials/avatar.html" with profile=user.profile size="size-7" %}
+        </button>
+        <div class="menu" role="menu" data-menu hidden>
+          <div class="px-2 py-1.5">
+            <p class="truncate text-sm font-medium">{{ user.profile.display_name }}</p>
+            <p class="truncate text-xs text-muted-foreground">{{ user.email|default:user.username }}</p>
+          </div>
+          <div class="separator my-1"></div>
+          <a href="{% url 'profile' user.username %}" class="menu-item" role="menuitem">{% icon "user" %} Profile</a>
+          <a href="{% url 'editprofile' %}" class="menu-item" role="menuitem">{% icon "user-round-pen" %} Edit profile</a>
+          <a href="{% url 'shop:tracker' %}" class="menu-item" role="menuitem">{% icon "package-search" %} Track an order</a>
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}" class="menu-item" role="menuitem">{% icon "sliders-horizontal" %} Admin</a>{% endif %}
+          <div class="separator my-1"></div>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+            <button type="submit" class="menu-item text-left" role="menuitem">{% icon "log-out" %} Sign out</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <a href="{% url 'sign-in' %}" class="btn btn-ghost hidden md:inline-flex">Sign in</a>
+      {% endif %}
+
+      <button type="button" class="btn btn-ghost btn-icon relative" data-open-cart aria-label="Open bag">
+        {% icon "shopping-bag" %}
+        <span data-cart-count hidden class="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-foreground px-1 text-[10px] font-semibold text-background tabular-nums">0</span>
+      </button>
+      <button type="button" class="btn btn-ghost btn-icon md:hidden" data-mobile-toggle aria-controls="mobile-nav" aria-expanded="false" aria-label="Menu">
+        <span data-icon-open>{% icon "menu" %}</span><span data-icon-close hidden>{% icon "x" %}</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-nav" class="border-t md:hidden" hidden>
+    <div class="container-page grid gap-1 py-4">
+      <form action="{% url 'shop:index' %}" method="get" role="search" class="relative mb-2">
+        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{% icon "search" %}</span>
+        <input type="search" name="q" placeholder="Search products" aria-label="Search products" class="input pl-9">
+      </form>
+      <a href="{% url 'shop:index' %}" class="menu-item py-2.5">Shop</a>
+      <a href="{% url 'shop:tracker' %}" class="menu-item py-2.5">Track order</a>
+      <a href="{% url 'shop:about' %}" class="menu-item py-2.5">About</a>
+      <a href="{% url 'shop:contact' %}" class="menu-item py-2.5">Contact</a>
+      <div class="separator my-2"></div>
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' user.username %}" class="menu-item py-2.5">{% icon "user" %} Profile</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button type="submit" class="menu-item py-2.5">{% icon "log-out" %} Sign out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'sign-in' %}" class="menu-item py-2.5">{% icon "log-in" %} Sign in</a>
+        <a href="{% url 'sign-up' %}" class="menu-item py-2.5">{% icon "user" %} Create account</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% endwith %}

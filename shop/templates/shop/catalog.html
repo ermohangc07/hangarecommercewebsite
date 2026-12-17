@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load store %}
+{% block title %}{% if query %}Search: {{ query }}{% elif active_category %}{{ active_category }}{% else %}Shop{% endif %}{% endblock %}
+
+{% block body %}
+<section class="border-b">
+  <div class="container-page py-12" data-reveal>
+    <nav class="mb-4 flex items-center gap-1 text-sm text-muted-foreground" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}" class="hover:text-foreground">Home</a>{% icon "chevron-right" "size-3.5" %}
+      <a href="{% url 'shop:index' %}" class="hover:text-foreground">Shop</a>
+      {% if active_category %}{% icon "chevron-right" "size-3.5" %}<span class="text-foreground">{{ active_category }}</span>{% endif %}
+    </nav>
+    <h1 class="heading-1">{% if query %}Results for “{{ query }}”{% elif active_category %}{{ active_category }}{% else %}All products{% endif %}</h1>
+    <p class="mt-3 text-muted-foreground">{{ total }} product{{ total|pluralize }}{% if query %} found{% endif %}</p>
+  </div>
+</section>
+
+<section class="container-page py-8">
+  <form method="get" class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+    <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0" role="list" aria-label="Categories">
+      <a role="listitem" href="?{% query_transform category=None page=None %}" class="btn btn-sm rounded-full {% if not active_category %}btn-primary{% else %}btn-outline{% endif %}">All</a>
+      {% for c in categories %}
+      <a role="listitem" href="?{% query_transform category=c.category page=None %}" class="btn btn-sm rounded-full {% if active_category == c.category %}btn-primary{% else %}btn-outline{% endif %}">
+        {{ c.category }} <span class="text-xs opacity-60">{{ c.count }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+    <label class="flex items-center gap-2 text-sm text-muted-foreground">
+      <span class="shrink-0">Sort by</span>
+      <select name="sort" class="select w-48" data-autosubmit>
+        {% for key, label in sort_options %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn btn-outline btn-sm">Apply</button></noscript>
+    </label>
+  </form>
+
+  {% if products %}
+  <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4" data-reveal-group>
+    {% for product in products %}{% include "partials/product_card.html" %}{% endfor %}
+  </div>
+
+  {% if page.has_other_pages %}
+  <nav class="mt-14 flex items-center justify-center gap-2" aria-label="Pagination">
+    {% if page.has_previous %}<a class="btn btn-outline btn-sm" href="?{% query_transform page=page.previous_page_number %}">{% icon "chevron-left" %} Previous</a>{% endif %}
+    <span class="px-3 text-sm text-muted-foreground">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn btn-outline btn-sm" href="?{% query_transform page=page.next_page_number %}">Next {% icon "chevron-right" %}</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="card mt-10 flex flex-col items-center gap-3 p-14 text-center">
+    <span class="grid size-12 place-items-center rounded-full bg-muted">{% icon "search" "size-5" %}</span>
+    <p class="font-medium">No products found</p>
+    <p class="max-w-sm text-sm text-muted-foreground">Try a different search, or browse everything in the shop.</p>
+    <a href="{% url 'shop:index' %}" class="btn btn-outline mt-2">Clear filters</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -38,3 +38,6 @@ Thumbs.db
 
 # Migration backups
 backup_migrations/
+# Frontend toolchain (built assets in static/ are committed)
+frontend/node_modules/
+*.map
