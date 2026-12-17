@@ -27,11 +27,21 @@ DEBUG = config("DEBUG", default=False, cast=bool)
 
 _DEV_SECRET_KEY = "django-insecure-dev-only-change-me"
 SECRET_KEY = config("SECRET_KEY", default=_DEV_SECRET_KEY)
+# Vercel imports the settings during the build (to find the WSGI app and run
+# collectstatic), where CI=1 is set. Nothing is signed then, so a throwaway key
+# is enough; at runtime (no CI) the real key is still required.
+_VERCEL_BUILD = ON_VERCEL and os.environ.get("CI", "").lower() not in ("", "0", "false")
 if not DEBUG and SECRET_KEY == _DEV_SECRET_KEY:
-    raise ImproperlyConfigured(
-        "SECRET_KEY must be set when DEBUG is False. Copy .env.example to .env "
-        "and set a long random value."
-    )
+    if _VERCEL_BUILD:
+        from django.core.management.utils import get_random_secret_key
+
+        SECRET_KEY = get_random_secret_key()
+    else:
+        raise ImproperlyConfigured(
+            "SECRET_KEY must be set when DEBUG is False. Copy .env.example to .env "
+            "and set a long random value. On Vercel, add it under Project Settings, "
+            "Environment Variables, then redeploy."
+        )
 
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
 CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
